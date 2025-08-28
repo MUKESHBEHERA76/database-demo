@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="database-demoFlow" doc:id="861e20ee-2df4-4859-9e61-c03ae2f7180a" >
+		<http:listener doc:name="Listener" doc:id="9c42c9d3-7863-41fa-82cb-584258be0870" config-ref="HTTP_Listener_config" path="/employees"/>
+		<choice doc:name="Choice" doc:id="61d6ee70-6150-421e-abc6-b4e258f57043" >
+			<when expression="#[attributes.queryParams.emp_id !=null and attributes.queryParams.emp_id != '']">
+				<flow-ref doc:name="Flow Reference" doc:id="cdf9f80f-a8df-4239-82f1-c392e1b8230f" name="select-based-on-id"/>
+			</when>
+			<otherwise >
+				<flow-ref doc:name="Flow Reference" doc:id="ab3fd3db-2b91-48b5-835a-87313f674560" name="select-all-data"/>
+			</otherwise>
+		</choice>
+	</flow>
+	<flow name="select-all-data" doc:id="eff06e93-489f-47c4-8820-d1f75ee27df0" >
+		<db:select doc:name="Select" doc:id="a4e80d52-99dd-4ffe-a38f-5cc54e1f3e08" config-ref="Database_Config">
+			<db:sql ><![CDATA[Select * from employee;]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="44963965-dcd3-4388-a91e-124a7348a73c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="select-based-on-id" doc:id="a3bbf3e0-b811-47cf-8b4a-160591bb91c5" >
+		<db:select doc:name="Select-based-on-id" doc:id="506310a1-1e5f-4951-b890-7f389ec1ac5e" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from employee where emp_id= :emp_id]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	emp_id: attributes.queryParams.emp_id
+}]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="445f5fe4-1459-44f9-b843-4a6e46e1e5db" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

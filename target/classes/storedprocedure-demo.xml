@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="storedprocedure-demoFlow" doc:id="579c877a-cdad-4aa7-9372-e0d9442369f6" >
+		<http:listener doc:name="Listener" doc:id="f71c4a71-6623-44b8-a4cf-886443e3cb40" config-ref="HTTP_Listener_config" path="/sp" allowedMethods="GET"/>
+		<choice doc:name="Choice" doc:id="d6a5973c-fbfc-4aa0-a494-f33ba5ac7456" >
+			<when expression="#[attributes.queryParams.department !=null and attributes.queryParams.department !='' and attributes.queryParams.minSalary !=null and attributes.queryParams.minSalary !='']">
+				<db:stored-procedure doc:name="Stored procedure" doc:id="731d29b5-e94c-44d0-b76d-c069582889e3" config-ref="Database_Config">
+					<db:sql ><![CDATA[CALL GetEmployeesByDeptAndSalary(:department, :minSalary)]]></db:sql>
+					<db:input-parameters ><![CDATA[#[{
+	department: attributes.queryParams.department,
+	minSalary: attributes.queryParams.minSalary
+}]]]></db:input-parameters>
+				</db:stored-procedure>
+				<ee:transform doc:name="Transform Message" doc:id="adc4fd49-a130-4788-b997-1a4412abbd70" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    results: payload.resultSet1
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</when>
+			<otherwise >
+				<ee:transform doc:name="Transform Message" doc:id="3101e0d4-722e-4522-b2ef-7fb3c326a9ff" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"message":"Please provide department and minSalary in query parameters of this request"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</otherwise>
+		</choice>
+	</flow>
+</mule>

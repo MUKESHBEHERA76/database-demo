@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="insert-demoFlow" doc:id="e665b29a-3b8a-49ae-8927-904eeeb734d3" >
+		<http:listener doc:name="Listener" doc:id="78c37b25-f30f-4e47-bf1d-30cdfae3072d" config-ref="HTTP_Listener_config" path="/employee" allowedMethods="POST"/>
+		<db:insert doc:name="Insert single data into database" doc:id="d5b594b8-4786-4e09-926c-6bcbc6287cc2" config-ref="Database_Config">
+			<db:sql ><![CDATA[INSERT INTO employee (first_name, last_name, department, designation, salary, join_date) VALUES (:first_name, :last_name, :department, :designation, :salary, :join_date);]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+first_name: payload.first_name,
+last_name: payload.last_name,
+department: payload.department,
+designation: payload.designation,
+salary: payload.salary,
+join_date: payload.join_date
+}]]]></db:input-parameters>
+		</db:insert>
+		<ee:transform doc:name="Transform Message" doc:id="ab50392a-f663-499c-9795-9ecfc9e4e833">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+if (payload.affectedRows > 0) 
+    { message: "Employee has been successfully inserted." }
+else 
+    { message: "Failed to insert employee." }]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

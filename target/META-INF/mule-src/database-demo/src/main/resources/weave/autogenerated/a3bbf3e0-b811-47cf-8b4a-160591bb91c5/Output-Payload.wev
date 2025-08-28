@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_a3bbf3e0_b811_47cf_8b4a_160591bb91c5_Output_Payload = Array<{|  emp_id: Number,   first_name: String,   last_name: String,   department?: String,   designation?: String,   salary?: Number,   join_date?: Date|}>
+
